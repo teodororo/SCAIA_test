@@ -1,0 +1,25 @@
+name: Revisão com o SCAIA
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: teodororo/SCAIA@v2
+        with:
+          api-token: ${{ secrets.API_TOKEN_OPENAI }}
+          model: gpt-4o
+          # Amostragem determinística: isola a variação de rótulo CWE
+          # observada na primeira rodada (temperatura no default = 1.0).
+          temperature: "0"
+          # Não falha o job: o objetivo é coletar achados, não bloquear.
+          fail-on-findings: "false"
+          # ATENÇÃO: está disponível a partir da tag v2 do SCAIA.
+          #
+          min-confidence: "0.85"
